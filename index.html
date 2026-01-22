@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Google Chat App</title>
+    <style>
+        /* --- STYLE GENERAL --- */
+        body { background-color: #111; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Roboto', 'Segoe UI', sans-serif; color: white; overflow: hidden; }
+        
+        .phone-container {
+            width: 360px; height: 640px; background-color: #202124; 
+            border-radius: 30px; position: relative; display: flex; flex-direction: column; 
+            overflow: hidden; box-shadow: 0 20px 50px black; border: 4px solid #333;
+        }
+
+        @media (max-width: 600px) { .phone-container { width: 100%; height: 100%; border: none; border-radius: 0; } }
+        .hidden { display: none !important; }
+
+        /* ========================================= */
+        /* === PARTIE 1 : STYLE GOOGLE (LOGIN) === */
+        /* ========================================= */
+        .google-layout {
+            padding: 24px 24px 36px; display: flex; flex-direction: column; height: 100%;
+            box-sizing: border-box; background-color: #202124; color: #e8eaed;
+        }
+        .g-logo { width: 48px; height: 48px; margin-bottom: 10px; }
+        h1 { font-weight: 400; font-size: 24px; margin: 0 0 10px 0; font-family: sans-serif; }
+        .subtitle { font-size: 16px; margin: 0 0 40px 0; }
+
+        .input-group { position: relative; margin-bottom: 10px; margin-top: 20px; }
+        .g-input {
+            width: 100%; background: transparent; border: 1px solid #5f6368; border-radius: 4px;
+            padding: 13px 15px; color: #e8eaed; font-size: 16px; outline: none; box-sizing: border-box; height: 56px;
+        }
+        .g-label {
+            position: absolute; left: 14px; top: 17px; color: #9aa0a6; font-size: 16px;
+            pointer-events: none; transition: 0.2s ease all; background-color: #202124; padding: 0 5px;
+        }
+        .g-input:focus, .g-input:not(:placeholder-shown) { border: 2px solid #8ab4f8; }
+        .g-input:focus ~ .g-label, .g-input:not(:placeholder-shown) ~ .g-label { top: -10px; font-size: 12px; color: #8ab4f8; }
+
+        .action-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 30px; }
+        .btn-create { color: #8ab4f8; background: transparent; border: none; font-weight: 500; cursor: pointer; font-size: 14px; }
+        .btn-next { background-color: #8ab4f8; color: #202124; border: none; padding: 10px 24px; border-radius: 20px; font-weight: 500; font-size: 14px; cursor: pointer; }
+
+        .user-pill { border: 1px solid #5f6368; border-radius: 18px; padding: 4px 12px 4px 4px; display: inline-flex; align-items: center; font-size: 14px; color: #e8eaed; margin-bottom: 30px; cursor: pointer; }
+        .checkbox-container { display: flex; align-items: center; margin-top: 15px; font-size: 14px; color: #e8eaed; }
+        .checkbox-container input { margin-right: 15px; width: 18px; height: 18px; accent-color: #8ab4f8; }
+
+        /* ========================================= */
+        /* === PARTIE 2 : STYLE APP (NOIR & VIOLET) === */
+        /* ========================================= */
+        .app-bg { background-color: #2a2a2a; height: 100%; display: flex; flex-direction: column; } /* Fond de l'app */
+        
+        .dash-header { padding: 20px; background: #222; text-align: center; border-bottom: 1px solid #444; padding-top: 40px; }
+        
+        .add-friend-box { display: flex; padding: 15px; gap: 10px; background: #333; justify-content: center; }
+        .add-friend-box input { background: #111; border: 1px solid #555; border-radius: 20px; padding: 10px 15px; color: white; outline: none; flex: 1; }
+        .add-friend-box button { background: #d000ff; border: none; width: 45px; height: 45px; border-radius: 50%; color: white; font-size: 24px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+
+        .list-container { flex: 1; overflow-y: auto; padding: 0 10px; }
+        
+        .friend-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #333; cursor: pointer; position: relative; }
+        .friend-item:active { background: #333; }
+        .avatar { width: 45px; height: 45px; background: linear-gradient(45deg, #d000ff, #5500ff); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; margin-right: 15px; font-size: 18px; }
+        .friend-name { font-weight: bold; flex: 1; font-size: 16px; }
+        .unread-dot { width: 12px; height: 12px; background-color: #ff3b30; border-radius: 50%; display: none; box-shadow: 0 0 5px #ff3b30; }
+        .friend-item.has-unread .unread-dot { display: block; }
+
+        .request-item { background: #333; padding: 15px; border-radius: 10px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+        .req-btn { font-size: 12px; padding: 8px 15px; border-radius: 20px; cursor: pointer; border: none; background: #00c851; color: white; font-weight: bold; }
+
+        /* Chat Styles */
+        .chat-top-bar { padding: 15px; background: #222; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #444; padding-top: 40px; }
+        .back-btn { background: none; border: none; color: #d000ff; font-size: 30px; cursor: pointer; padding: 0 10px; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 12px 18px; border-radius: 20px; max-width: 80%; font-size: 15px; word-wrap: break-word; }
+        .message.sent { align-self: flex-end; background: #d000ff; color: white; }
+        .message.received { align-self: flex-start; background: white; color: black; }
+        
+        .chat-input-area { padding: 15px; display: flex; gap: 10px; background: #222; align-items: center; padding-bottom: 20px; }
+        .chat-input-area input { flex: 1; background: black; border: none; padding: 15px 20px; border-radius: 30px; color: white; outline: none; font-size: 16px; }
+        .send-btn-chat { background: #d000ff; color: white; border: none; width: 50px; height: 50px; border-radius: 50%; font-weight: bold; cursor: pointer; font-size: 18px; }
+
+        #statusMsg { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); background: #d000ff; color: white; padding: 10px 20px; border-radius: 30px; font-size: 14px; z-index: 100; display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5); font-weight: bold; width: max-content; }
+    </style>
+</head>
+<body>
+
+<div class="phone-container">
+    <div id="statusMsg">Notification</div>
+
+    <!-- ================================== -->
+    <!-- ECRAN 1 : LOGIN GOOGLE (EMAIL)     -->
+    <!-- ================================== -->
+    <div id="stepEmail" class="google-layout">
+        <svg class="g-logo" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+        
+        <h1>Connexion</h1>
+        <div class="subtitle">Utilisez votre compte Google</div>
+
+        <div class="input-group">
+            <input type="text" id="emailInput" class="g-input" placeholder=" " autocomplete="off">
+            <label class="g-label">Adresse e-mail ou téléphone</label>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-create" onclick="goToRegister()">Créer un compte</button>
+            <button class="btn-next" onclick="validateEmail()">Suivant</button>
+        </div>
+    </div>
+
+    <!-- ================================== -->
+    <!-- ECRAN 2 : LOGIN GOOGLE (PASS)      -->
+    <!-- ================================== -->
+    <div id="stepPassword" class="google-layout hidden">
+        <svg class="g-logo" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+
+        <h1>Bienvenue</h1>
+        <div class="user-pill" onclick="goBackToEmail()">
+            <span style="font-weight:bold; margin-right:5px; font-size:18px;">👤</span>
+            <span class="pill-text" id="displayEmail">email@gmail.com</span>
+        </div>
+
+        <div class="input-group">
+            <input type="password" id="passInput" class="g-input" placeholder=" " autocomplete="off">
+            <label class="g-label">Saisissez votre mot de passe</label>
+        </div>
+
+        <div class="checkbox-container">
+            <input type="checkbox" id="showPass" onchange="togglePassword()">
+            <label for="showPass">Afficher le mot de passe</label>
+        </div>
+
+        <div class="action-row">
+            <button class="btn-create" onclick="alert('Essayez 123')">Mot de passe oublié ?</button>
+            <button class="btn-next" onclick="finalLogin()">Suivant</button>
+        </div>
+    </div>
+
+    <!-- ================================== -->
+    <!-- ECRAN 3 : DASHBOARD (NOIR/VIOLET)  -->
+    <!-- ================================== -->
+    <div id="dashboardScreen" class="hidden app-bg">
+        <div class="dash-header">
+            <h3 style="margin:0;">Mes Amis</h3>
+            <span id="myPseudoDisplay" style="font-size:14px; color:#888;"></span>
+        </div>
+
+        <div class="add-friend-box">
+            <input type="text" id="friendIdInput" placeholder="ID de l'ami...">
+            <button onclick="sendFriendRequest()">+</button>
+        </div>
+
+        <div id="requestsSection" class="hidden" style="padding:15px;">
+            <div style="font-size:12px; color:#888; margin-bottom:10px; font-weight:bold;">DEMANDES D'AMIS</div>
+            <div id="requestsList"></div>
+        </div>
+
+        <div id="friendsList" class="list-container">
+            <!-- LISTE DES AMIS ICI -->
+        </div>
+    </div>
+
+    <!-- ================================== -->
+    <!-- ECRAN 4 : CHAT (NOIR/VIOLET)       -->
+    <!-- ================================== -->
+    <div id="chatScreen" class="hidden app-bg">
+        <div class="chat-top-bar">
+            <button class="back-btn" onclick="closeChat()">&#8592;</button>
+            <div id="chatTargetName" style="font-weight:bold; font-size: 18px;">Ami</div>
+        </div>
+        <div id="messageBox" class="chat-messages"></div>
+        <div class="chat-input-area">
+            <input type="text" id="msgInput" placeholder="Message..." autocomplete="off">
+            <button class="send-btn-chat" onclick="sendMessage()">></button>
+        </div>
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    let myId = "";
+    let tempEmail = "";
+    let isRegistering = false; 
+    let currentChatPartner = null;
+
+    // --- LOGIQUE LOGIN (GOOGLE STYLE) ---
+    function validateEmail() {
+        const email = document.getElementById('emailInput').value.trim();
+        if(!email) return alert("Email requis");
+        tempEmail = email;
+        document.getElementById('displayEmail').innerText = email;
+        document.getElementById('stepEmail').classList.add('hidden');
+        document.getElementById('stepPassword').classList.remove('hidden');
+        setTimeout(() => document.getElementById('passInput').focus(), 100);
+    }
+    function goBackToEmail() {
+        document.getElementById('stepPassword').classList.add('hidden');
+        document.getElementById('stepEmail').classList.remove('hidden');
+    }
+    function togglePassword() {
+        const x = document.getElementById('passInput');
+        x.type = (x.type === "password") ? "text" : "password";
+    }
+    function goToRegister() {
+        isRegistering = true;
+        document.getElementById('emailInput').value = "";
+        document.getElementById('passInput').value = "";
+        document.querySelector('#stepEmail h1').innerText = "Créer un compte";
+        document.querySelector('#stepEmail .subtitle').innerText = "Nouveau sur l'appli";
+    }
+    function finalLogin() {
+        const pass = document.getElementById('passInput').value;
+        if(!pass) return alert("Veuillez entrer un mot de passe.");
+        
+        // On envoie au nouveau système intelligent
+        socket.emit('auth_auto', { userId: tempEmail, password: pass });
+    }
+
+    // --- SOCKET LOGIC ---
+    function showToast(msg) { const el = document.getElementById('statusMsg'); el.innerText = msg; el.style.display='block'; setTimeout(()=>el.style.display='none', 3000); }
+
+    socket.on('register_success', (msg) => { 
+        showToast("Compte créé ! Connexion...");
+        isRegistering = false;
+        socket.emit('login', { userId: tempEmail, password: document.getElementById('passInput').value });
+    });
+    socket.on('register_error', (msg) => { showToast(msg); goBackToEmail(); });
+    socket.on('login_error', (msg) => { showToast(msg); document.getElementById('passInput').value = ""; });
+
+    socket.on('login_success', (data) => {
+        myId = data.userId;
+        // On cache le login et on montre le DASHBOARD
+        document.getElementById('stepPassword').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+        document.getElementById('myPseudoDisplay').innerText = myId;
+        updateRequests(data.requests);
+        updateFriends(data.friends);
+    });
+
+    // --- LOGIQUE APP (AMIS + CHAT) ---
+    function sendFriendRequest() { const t = document.getElementById('friendIdInput').value; if(t) socket.emit('send_request', t); document.getElementById('friendIdInput').value=""; }
+    socket.on('system_success', (msg) => showToast(msg));
+    socket.on('system_error', (msg) => showToast(msg));
+    socket.on('new_request', (id) => { showToast("Demande de "+id); addRequestItem(id); });
+
+    function updateRequests(list) { 
+        document.getElementById('requestsList').innerHTML = ""; 
+        if(list.length > 0) document.getElementById('requestsSection').classList.remove('hidden');
+        list.forEach(addRequestItem); 
+    }
+    function addRequestItem(id) {
+        const d = document.createElement('div'); d.className='request-item'; d.id='req-'+id;
+        d.innerHTML=`<span>${id}</span><button class="req-btn" onclick="acceptReq('${id}')">ACCEPTER</button>`;
+        document.getElementById('requestsList').appendChild(d);
+        document.getElementById('requestsSection').classList.remove('hidden');
+    }
+    function acceptReq(id) { socket.emit('accept_request', id); document.getElementById('req-'+id).remove(); }
+
+    socket.on('friend_added', (id) => { showToast("Ami ajouté !"); addFriendItem(id); });
+    function updateFriends(list) { document.getElementById('friendsList').innerHTML = ""; list.forEach(addFriendItem); }
+    function addFriendItem(id) {
+        if(document.getElementById('friend-'+id)) return;
+        const d = document.createElement('div'); d.className='friend-item'; d.id='friend-'+id;
+        d.onclick = () => openChat(id);
+        d.innerHTML=`<div class="avatar">${id[0].toUpperCase()}</div><div class="friend-name">${id}</div><div class="unread-dot"></div>`;
+        document.getElementById('friendsList').appendChild(d);
+    }
+
+    function openChat(id) {
+        currentChatPartner = id;
+        document.getElementById('friend-'+id).classList.remove('has-unread');
+        document.getElementById('dashboardScreen').classList.add('hidden');
+        document.getElementById('chatScreen').classList.remove('hidden');
+        document.getElementById('chatTargetName').innerText = id;
+        document.getElementById('messageBox').innerHTML = "";
+        socket.emit('get_messages', id);
+    }
+    function closeChat() {
+        document.getElementById('chatScreen').classList.add('hidden');
+        document.getElementById('dashboardScreen').classList.remove('hidden');
+    }
+    function sendMessage() {
+        const txt = document.getElementById('msgInput').value;
+        if(txt) socket.emit('private message', { recipientId: currentChatPartner, text: txt });
+        document.getElementById('msgInput').value = "";
+    }
+    document.getElementById('msgInput').addEventListener("keypress", (e) => { if(e.key==="Enter") sendMessage(); });
+
+    socket.on('load_messages', (h) => { document.getElementById('messageBox').innerHTML=""; h.forEach(displayMsg); });
+    socket.on('chat message', (data) => {
+        if(currentChatPartner && (data.senderId===currentChatPartner || data.senderId===myId)) displayMsg(data);
+        else if(data.senderId!==myId) {
+            showToast("Msg de "+data.senderId);
+            const el = document.getElementById('friend-'+data.senderId);
+            if(el) el.classList.add('has-unread');
+        }
+    });
+
+    function displayMsg(data) {
+        const div = document.createElement('div');
+        div.className = 'message ' + (data.senderId === myId ? 'sent' : 'received');
+        div.innerText = data.text;
+        const box = document.getElementById('messageBox');
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+</script>
+</body>
+</html>

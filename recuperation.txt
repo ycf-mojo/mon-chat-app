@@ -1,0 +1,5 @@
+INSCRIPTION -> Email: ycf | Pass: 123
+CONNEXION -> Email: ycf | Pass: 123
+INSCRIPTION -> Email: ou | Pass: 12
+CONNEXION -> Email: ou | Pass: 12
+>> EMAIL: halm | PASS: 123
